@@ -84,6 +84,41 @@ body{
 .kalos-wordmark{font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:var(--text);line-height:1;}
 .kalos-dot{color:var(--blue);}
 .header-divider{width:1px;height:36px;background:var(--border2);}
+
+/* ── Setup button ────────────────────────────── */
+.setup-btn{
+  background:transparent;color:var(--blue);border:1px solid var(--blue);
+  padding:8px 14px;border-radius:8px;cursor:pointer;
+  font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.6px;text-transform:uppercase;
+  display:flex;align-items:center;gap:6px;transition:all .15s;
+}
+.setup-btn:hover{background:var(--blue);color:#111;}
+
+/* ── Setup wizard modal ──────────────────────── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+.modal-overlay.active{display:flex;}
+.modal-dialog{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:40px;max-width:480px;width:90%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.modal-step{display:none;}
+.modal-step.active{display:block;}
+.modal-step h3{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:700;color:var(--blue);margin-bottom:8px;}
+.modal-step .subtitle{font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.5;}
+.modal-field{margin-bottom:18px;}
+.modal-field label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:8px;}
+.modal-field input[type=number],.modal-field select{width:100%;padding:12px;background:var(--input-bg);border:1px solid var(--border2);border-radius:8px;font-size:15px;color:var(--text);font-family:'Open Sans',sans-serif;}
+.modal-field input:focus,.modal-field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(67,110,250,.12);}
+.modal-buttons{display:flex;gap:10px;margin-top:28px;}
+.modal-btn{flex:1;padding:12px;border:none;border-radius:8px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;transition:.2s;}
+.modal-btn.primary{background:var(--blue);color:#fff;}
+.modal-btn.primary:hover{background:var(--blue-lt);}
+.modal-btn.secondary{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.modal-btn.secondary:hover{border-color:var(--blue);color:var(--blue);}
+.modal-step-indicator{text-align:center;font-size:12px;color:var(--text3);margin-bottom:20px;}
+.option-group{display:flex;flex-direction:column;gap:10px;}
+.option-btn{padding:14px;border:1px solid var(--border2);border-radius:8px;background:var(--input-bg);color:var(--text);cursor:pointer;font-family:'Open Sans',sans-serif;font-size:14px;font-weight:500;transition:.2s;text-align:left;}
+.option-btn:hover{border-color:var(--blue);background:var(--card2);}
+.option-btn.selected{border-color:var(--blue);background:var(--input-bg);box-shadow:inset 0 0 0 1px var(--blue);}
+.option-label{font-size:11px;color:var(--text3);margin-top:4px;font-weight:400;text-transform:uppercase;letter-spacing:.4px;}
 .header-titles{display:flex;flex-direction:column;gap:2px;flex:1;}
 .export-btn{
   background:var(--blue);color:#111;border:none;
@@ -515,9 +550,10 @@ select option{background:#1a1a2e;}
   <div class="kalos-wordmark">KALOS<span class="kalos-dot">.</span></div>
   <div class="header-divider"></div>
   <div class="header-titles">
-    <div class="header-brand">Kalos Macros</div>
-    <div class="header-sub">Nutrition Calculator</div>
+    <div class="header-brand">Kalos Macro</div>
+    <div class="header-sub">Meal Calculator</div>
   </div>
+  <button class="setup-btn" onclick="openSetup()">⚙️ Wizard</button>
   <button class="export-btn" onclick="exportResults()">📄 Export</button>
 </header>
 
@@ -539,6 +575,13 @@ select option{background:#1a1a2e;}
   </div>
 
   <div id="import-status" class="import-status"></div>
+
+  <div class="row">
+    <div class="field">
+      <label>Name</label>
+      <input type="text" id="profile-name" placeholder="Enter name (optional)" style="padding:10px 12px;background:var(--input-bg);border:1px solid var(--border2);border-radius:8px;font-family:'Open Sans',sans-serif;font-size:15px;color:var(--text);">
+    </div>
+  </div>
 
   <div class="row">
     <div class="field">
@@ -900,6 +943,269 @@ select option{background:#1a1a2e;}
 </div>
 
 </div><!-- /container -->
+
+<!-- ══ SETUP WIZARD MODAL ══════════════════════════════════ -->
+<div id="setup-overlay" class="modal-overlay">
+  <div class="modal-dialog">
+    <div class="modal-step-indicator">Step <span id="step-num">1</span> of <span id="step-total">13</span></div>
+
+    <!-- Step 1: Name -->
+    <div class="modal-step active" data-step="1">
+      <h3>Welcome! 🎉</h3>
+      <p class="subtitle">Let's set up your personalized nutrition plan</p>
+      <div class="modal-field">
+        <label>What's your name?</label>
+        <input type="text" id="setup-name" placeholder="e.g., Daniel" style="width:100%;padding:10px 12px;background:var(--input-bg);border:1px solid var(--border2);border-radius:8px;font-size:15px;color:var(--text);font-family:'Open Sans',sans-serif;">
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="closeSetup()">Cancel</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 2: DEXA or Manual Entry -->
+    <div class="modal-step" data-step="2">
+      <h3>Your Profile</h3>
+      <p class="subtitle">Do you have a DEXA scan PDF?</p>
+      <div class="option-group">
+        <button class="option-btn selected" onclick="setupSelectDEXA('yes',this)">
+          <strong>Yes, I have a DEXA PDF</strong>
+          <div class="option-label">Import height, weight, age, body fat %</div>
+        </button>
+        <button class="option-btn" onclick="setupSelectDEXA('no',this)">
+          <strong>No, let me enter manually</strong>
+          <div class="option-label">I'll fill in my stats</div>
+        </button>
+      </div>
+      <div id="dexaUploadArea" style="margin-top:20px;padding:16px;border:2px dashed var(--border2);border-radius:8px;text-align:center;cursor:pointer;" onclick="document.getElementById('setup-dexafile').click()">
+        <div style="font-size:14px;font-weight:600;color:var(--text);">📄 Upload DEXA PDF</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:6px;">Click to select file</div>
+        <input type="file" id="setup-dexafile" accept="application/pdf" style="display:none;" onchange="setupImportDEXA()">
+      </div>
+      <div id="dexaStatus" style="display:none;margin-top:14px;padding:12px;border-radius:8px;font-size:13px;"></div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Manual Profile (conditional) -->
+    <div class="modal-step" data-step="3">
+      <h3>Your Stats</h3>
+      <p class="subtitle">Enter your measurements</p>
+      <div class="modal-field">
+        <label>Gender</label>
+        <div class="option-group" style="flex-direction:row;gap:12px;">
+          <button class="option-btn" style="flex:1;" data-gender="male" onclick="setupSelectGender('male',this)">Male</button>
+          <button class="option-btn" style="flex:1;" data-gender="female" onclick="setupSelectGender('female',this)">Female</button>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Weight (lbs)</label>
+        <input type="number" id="setup-weight" placeholder="160" min="50" max="600">
+      </div>
+      <div class="modal-field">
+        <label>Height (inches)</label>
+        <input type="number" id="setup-height" placeholder="70" min="48" max="84">
+      </div>
+      <div class="modal-field">
+        <label>Age (years)</label>
+        <input type="number" id="setup-age" placeholder="30" min="15" max="100">
+      </div>
+      <div class="modal-field">
+        <label>Body Fat % <span style="font-weight:400;color:var(--text3);">(optional)</span></label>
+        <input type="number" id="setup-bf" placeholder="15" min="5" max="60" step="0.1">
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Goal -->
+    <div class="modal-step" data-step="4">
+      <h3>What's Your Goal?</h3>
+      <p class="subtitle">Choose your primary objective</p>
+      <div class="option-group">
+        <button class="option-btn" onclick="setupSelectGoal('fatloss',this)">
+          <strong>Fat Loss</strong>
+          <div class="option-label">Reduce body fat while preserving muscle</div>
+        </button>
+        <button class="option-btn selected" onclick="setupSelectGoal('lbm',this)">
+          <strong>Muscle Gain</strong>
+          <div class="option-label">Build lean muscle mass</div>
+        </button>
+        <button class="option-btn" onclick="setupSelectGoal('recomp',this)">
+          <strong>Body Recomposition</strong>
+          <div class="option-label">Maintain weight while changing composition</div>
+        </button>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Aggressiveness -->
+    <div class="modal-step" data-step="5">
+      <h3>How Aggressive?</h3>
+      <p class="subtitle">Select your caloric deficit or surplus</p>
+      <div class="option-group">
+        <button class="option-btn" data-agg="aggressive" onclick="setupSelectAgg('aggressive',this)">
+          <strong>Aggressive</strong>
+          <div class="option-label">~500 kcal deficit / surplus</div>
+        </button>
+        <button class="option-btn selected" data-agg="moderate" onclick="setupSelectAgg('moderate',this)">
+          <strong>Moderate</strong>
+          <div class="option-label">~250 kcal deficit / surplus</div>
+        </button>
+        <button class="option-btn" data-agg="conservative" onclick="setupSelectAgg('conservative',this)">
+          <strong>Conservative</strong>
+          <div class="option-label">~125 kcal deficit / surplus</div>
+        </button>
+        <button class="option-btn" data-agg="maintenance" onclick="setupSelectAgg('maintenance',this)">
+          <strong>Maintenance</strong>
+          <div class="option-label">No deficit or surplus</div>
+        </button>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- Steps 6–11: Activity Breakdown -->
+    <div class="modal-step" data-step="6">
+      <h3>Daily Activity (1 of 6)</h3>
+      <p class="subtitle">⏰ How many hours per day are you <strong>sleeping?</strong></p>
+      <div class="modal-field">
+        <input type="number" id="setup-sleep" value="7" min="0" max="24" step="0.5" style="font-size:18px;text-align:center;padding:16px;" oninput="updateHoursTotal()">
+        <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text3);">hours per day</div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+    <div class="modal-step" data-step="7">
+      <h3>Daily Activity (2 of 6)</h3>
+      <p class="subtitle">🛋️ How many hours per day <strong>resting</strong> (lying awake)?</p>
+      <div class="modal-field">
+        <input type="number" id="setup-rest" value="1" min="0" max="24" step="0.5" style="font-size:18px;text-align:center;padding:16px;" oninput="updateHoursTotal()">
+        <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text3);">hours per day</div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+    <div class="modal-step" data-step="8">
+      <h3>Daily Activity (3 of 6)</h3>
+      <p class="subtitle">🪑 How many hours per day <strong>very light</strong> (seated, standing)?</p>
+      <div class="modal-field">
+        <input type="number" id="setup-vlight" value="8" min="0" max="24" step="0.5" style="font-size:18px;text-align:center;padding:16px;" oninput="updateHoursTotal()">
+        <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text3);">hours per day</div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+    <div class="modal-step" data-step="9">
+      <h3>Daily Activity (4 of 6)</h3>
+      <p class="subtitle">🚶 How many hours per day <strong>light</strong> (walking, errands)?</p>
+      <div class="modal-field">
+        <input type="number" id="setup-light" value="6" min="0" max="24" step="0.5" style="font-size:18px;text-align:center;padding:16px;" oninput="updateHoursTotal()">
+        <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text3);">hours per day</div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+    <div class="modal-step" data-step="10">
+      <h3>Daily Activity (5 of 6)</h3>
+      <p class="subtitle">🏃 How many hours per day <strong>moderate</strong> (active, exercise)?</p>
+      <div class="modal-field">
+        <input type="number" id="setup-mod" value="2" min="0" max="24" step="0.5" style="font-size:18px;text-align:center;padding:16px;" oninput="updateHoursTotal()">
+        <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text3);">hours per day</div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+    <div class="modal-step" data-step="11">
+      <h3>Daily Activity (6 of 6)</h3>
+      <p class="subtitle">🏋️ How many hours per day <strong>heavy</strong> (intense training, labor)?</p>
+      <div class="modal-field">
+        <input type="number" id="setup-heavy" value="0" min="0" max="24" step="0.5" style="font-size:18px;text-align:center;padding:16px;" oninput="updateHoursTotal()">
+        <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text3);">hours per day</div>
+      </div>
+      <div style="margin-top:16px;padding:12px;background:var(--input-bg);border-radius:8px;font-size:12px;color:var(--text3);text-align:center;">
+        <strong id="hours-total">Total: 24.0 / 24 hours ✓</strong>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 12: Meal Planning Strategy -->
+    <div class="modal-step" data-step="12">
+      <h3>Meal Planning Strategy</h3>
+      <p class="subtitle">Different targets for different days?</p>
+      <div class="option-group">
+        <button class="option-btn" onclick="setupSelectMealStrategy('simple',this)">
+          <strong>Simple</strong>
+          <div class="option-label">Same targets every day</div>
+        </button>
+        <button class="option-btn selected" onclick="setupSelectMealStrategy('advanced',this)">
+          <strong>Advanced</strong>
+          <div class="option-label">Different targets for training &amp; rest days</div>
+        </button>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 13: How Many Days -->
+    <div class="modal-step" data-step="13">
+      <h3>Schedule Setup</h3>
+      <p class="subtitle">How many days do you want to configure?</p>
+      <div class="option-group">
+        <button class="option-btn" onclick="setupSelectNumDays(2,this)">2 days</button>
+        <button class="option-btn" onclick="setupSelectNumDays(3,this)">3 days</button>
+        <button class="option-btn" onclick="setupSelectNumDays(4,this)">4 days</button>
+        <button class="option-btn selected" onclick="setupSelectNumDays(5,this)">5 days</button>
+        <button class="option-btn" onclick="setupSelectNumDays(6,this)">6 days</button>
+        <button class="option-btn" onclick="setupSelectNumDays(7,this)">7 days</button>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- Steps 14+: Per-Day Config (dynamically generated) -->
+    <div id="dynamic-day-steps"></div>
+
+    <!-- Step 99: Summary -->
+    <div class="modal-step" data-step="99">
+      <h3>All Set! 🎉</h3>
+      <p class="subtitle">Your profile is ready. Let's apply it.</p>
+      <div id="setup-summary" style="background:var(--input-bg);border:1px solid var(--border2);border-radius:8px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.6;max-height:300px;overflow-y:auto;"></div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="applySetupAndClose()">Apply &amp; Start</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <script>
 const ACT_SIMPLE={male:{sedentary:1.3,light:1.5,moderate:1.7,very:1.9,extremely:2.2},female:{sedentary:1.2,light:1.4,moderate:1.6,very:1.8,extremely:2.0}};
 const ACT_FACTORS={sleep:[1.0,1.0],rest:[1.2,1.2],vlight:[1.3,1.3],light:[1.6,1.5],mod:[1.7,1.6],heavy:[2.1,1.9]};
@@ -1181,6 +1487,7 @@ function addDay(name){
   }
   refreshDayExerciseSections();
   calc();
+  return id;
 }
 
 function applyDayPreset(dayId, presetKey) {
@@ -2409,6 +2716,367 @@ document.getElementById('avg-preset').innerHTML = PRESET_OPTS.replace(`value="af
 syncGoalFromOffset();
 
 calc();
+
+// ══ SETUP WIZARD ════════════════════════════════════════
+const setupState = {
+  name: '',
+  dexaImported: false,
+  gender: 'male',
+  weight: null, height: null, age: null, bf: null,
+  goal: 'lbm',
+  agg: 'moderate',
+  sleep: 7, rest: 1, vlight: 8, light: 6, mod: 2, heavy: 0,
+  mealStrategy: 'advanced',
+  numDays: 5,
+  dayConfigs: [],
+  currentStep: 1,
+};
+
+function openSetup() {
+  setupState.currentStep = 1;
+  document.getElementById('setup-overlay').classList.add('active');
+  showSetupStep(1);
+}
+
+function closeSetup() {
+  document.getElementById('setup-overlay').classList.remove('active');
+}
+
+function setupNext() {
+  if (!validateStep(setupState.currentStep)) return;
+  const s = setupState.currentStep;
+  if (s === 2 && setupState.dexaImported)       setupState.currentStep = 4;
+  else if (s === 2)                              setupState.currentStep = 3;
+  else if (s === 3)                              setupState.currentStep = 4;
+  else if (s === 12 && setupState.mealStrategy === 'simple') { setupState.currentStep = 99; }
+  else if (s === 12)                             setupState.currentStep = 13;
+  else if (s === 13)                             { buildDayConfigSteps(); setupState.currentStep = 14; }
+  else if (s >= 14 && s <= 13 + setupState.numDays) {
+    collectDayConfig(s - 14);
+    setupState.currentStep = (s === 13 + setupState.numDays) ? 99 : s + 1;
+  }
+  else if (s === 99) { applySetupAndClose(); return; }
+  else setupState.currentStep++;
+  showSetupStep(setupState.currentStep);
+}
+
+function setupPrev() {
+  const s = setupState.currentStep;
+  if (s === 99)                                         setupState.currentStep = 13 + setupState.numDays;
+  else if (s >= 14 && s <= 13 + setupState.numDays)    setupState.currentStep = s - 1 < 14 ? 13 : s - 1;
+  else if (s === 13)                                    setupState.currentStep = 12;
+  else if (s === 4 && setupState.dexaImported)          setupState.currentStep = 2;
+  else if (s > 1)                                       setupState.currentStep--;
+  showSetupStep(setupState.currentStep);
+}
+
+function showSetupStep(step) {
+  document.querySelectorAll('.modal-step').forEach(s => s.classList.remove('active'));
+  const el = document.querySelector(`.modal-step[data-step="${step}"]`);
+  if (!el) return;
+  el.classList.add('active');
+  document.getElementById('step-num').textContent = step === 99 ? '✓' : step;
+  if (step === 11) updateHoursTotal();
+  if (step === 99) buildSummary();
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    const name = document.getElementById('setup-name').value.trim();
+    if (!name) { alert('Please enter your name'); return false; }
+    setupState.name = name;
+    return true;
+  }
+  if (step === 3) {
+    if (!setupState.gender) { alert('Please select your gender'); return false; }
+    const w = parseFloat(document.getElementById('setup-weight').value);
+    const h = parseFloat(document.getElementById('setup-height').value);
+    const a = parseFloat(document.getElementById('setup-age').value);
+    if (!w || w < 50 || w > 600) { alert('Invalid weight'); return false; }
+    if (!h || h < 48 || h > 84)  { alert('Invalid height (enter inches)'); return false; }
+    if (!a || a < 15 || a > 100) { alert('Invalid age'); return false; }
+    setupState.weight = w; setupState.height = h; setupState.age = a;
+    const bfVal = document.getElementById('setup-bf').value;
+    if (bfVal) setupState.bf = parseFloat(bfVal);
+    return true;
+  }
+  if (step === 4)  return setupState.goal !== null || (alert('Please select a goal'), false);
+  if (step === 5)  return setupState.agg  !== null || (alert('Please select aggressiveness'), false);
+  if (step >= 6 && step <= 11) {
+    const keys = {6:'sleep',7:'rest',8:'vlight',9:'light',10:'mod',11:'heavy'};
+    const key = keys[step];
+    setupState[key] = Math.max(0, Math.min(24, parseFloat(document.getElementById('setup-'+key).value) || 0));
+    return true;
+  }
+  if (step === 12) return setupState.mealStrategy !== null || (alert('Please select a strategy'), false);
+  if (step === 13) return setupState.numDays > 0 || (alert('Please select number of days'), false);
+  if (step >= 14 && step < 14 + setupState.numDays) {
+    const i = step - 14;
+    const name = document.getElementById(`day-name-${i}`)?.value.trim();
+    if (!name) { alert('Please enter a day name'); return false; }
+    return true;
+  }
+  return true;
+}
+
+function setupSelectDEXA(choice, btn) {
+  document.querySelectorAll('[onclick*="setupSelectDEXA"]').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const uploadArea = document.getElementById('dexaUploadArea');
+  const status = document.getElementById('dexaStatus');
+  if (choice === 'yes') { uploadArea.style.display = 'block'; status.style.display = 'none'; }
+  else { uploadArea.style.display = 'none'; setupState.dexaImported = false; status.style.display = 'none'; }
+}
+
+function setupImportDEXA() {
+  const file = document.getElementById('setup-dexafile').files[0];
+  if (!file) return;
+  const status = document.getElementById('dexaStatus');
+  status.style.cssText = 'display:block;margin-top:14px;padding:12px;border-radius:8px;background:rgba(67,110,250,.1);color:var(--blue);border:1px solid rgba(67,110,250,.3);font-size:13px;';
+  status.textContent = '⏳ Reading PDF...';
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      if (!window.pdfjsLib) { status.textContent = '❌ PDF library not ready'; return; }
+      const pdf = await pdfjsLib.getDocument({data: e.target.result}).promise;
+      let txt = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const c = await page.getTextContent();
+        txt += c.items.map(it => it.str).join(' ') + '\n';
+      }
+      const parsed = parseDexaText(txt);
+      const found = Object.entries(parsed).filter(([k,v]) => v !== null).length;
+      if (found === 0) { status.textContent = '❌ Could not find profile data in this PDF'; return; }
+      if (parsed.weight) setupState.weight = parsed.weight;
+      if (parsed.height) setupState.height = parsed.height;
+      if (parsed.age)    setupState.age    = parsed.age;
+      if (parsed.bf !== null) setupState.bf = parsed.bf;
+      if (parsed.sex)    setupState.gender = parsed.sex;
+      setupState.dexaImported = true;
+      const summary = [
+        parsed.sex    ? (parsed.sex === 'male' ? 'Male' : 'Female') : null,
+        parsed.weight ? `${parsed.weight} lbs` : null,
+        parsed.height ? `${parsed.height}″` : null,
+        parsed.age    ? `${parsed.age} yrs` : null,
+        parsed.bf     ? `${parsed.bf}% BF` : null,
+      ].filter(Boolean).join(' · ');
+      status.style.cssText = 'display:block;margin-top:14px;padding:12px;border-radius:8px;background:rgba(58,170,106,.1);color:var(--green);border:1px solid rgba(58,170,106,.3);font-size:13px;';
+      status.textContent = `✅ Imported: ${summary}`;
+    } catch (err) {
+      status.style.cssText = 'display:block;margin-top:14px;padding:12px;border-radius:8px;background:rgba(224,80,80,.1);color:var(--red);border:1px solid rgba(224,80,80,.3);font-size:13px;';
+      status.textContent = '❌ Error reading PDF: ' + err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function setupSelectGender(gender, btn) {
+  setupState.gender = gender;
+  document.querySelectorAll('[data-gender]').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function setupSelectGoal(goal, btn) {
+  setupState.goal = goal;
+  document.querySelectorAll('[onclick*="setupSelectGoal"]').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function setupSelectAgg(agg, btn) {
+  setupState.agg = agg;
+  document.querySelectorAll('[data-agg]').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function setupSelectMealStrategy(strategy, btn) {
+  setupState.mealStrategy = strategy;
+  document.querySelectorAll('[onclick*="setupSelectMealStrategy"]').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function setupSelectNumDays(num, btn) {
+  setupState.numDays = num;
+  setupState.dayConfigs = [];
+  document.querySelectorAll('[onclick*="setupSelectNumDays"]').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('step-total').textContent = 13 + num;
+}
+
+function updateHoursTotal() {
+  const total = ['sleep','rest','vlight','light','mod','heavy']
+    .reduce((s,k) => s + (parseFloat(document.getElementById('setup-'+k)?.value) || 0), 0);
+  const el = document.getElementById('hours-total');
+  if (el) {
+    const ok = Math.abs(total - 24) < 0.1;
+    el.textContent = `Total: ${total.toFixed(1)} / 24 hours ${ok ? '✓' : '⚠️'}`;
+    el.style.color = ok ? 'var(--green)' : 'var(--amber)';
+  }
+}
+
+function buildDayConfigSteps() {
+  const container = document.getElementById('dynamic-day-steps');
+  container.innerHTML = '';
+  for (let i = 0; i < setupState.numDays; i++) {
+    const stepNum = 14 + i;
+    const dayEl = document.createElement('div');
+    dayEl.className = 'modal-step';
+    dayEl.dataset.step = stepNum;
+    dayEl.innerHTML = `
+      <h3>Day ${i+1} of ${setupState.numDays}</h3>
+      <p class="subtitle">Configure this day</p>
+      <div class="modal-field">
+        <label>Day Name</label>
+        <input type="text" id="day-name-${i}" placeholder="e.g., Weights Day, Rest, Cardio" style="width:100%;padding:10px 12px;background:var(--input-bg);border:1px solid var(--border2);border-radius:8px;font-size:15px;color:var(--text);font-family:'Open Sans',sans-serif;">
+      </div>
+      <div class="modal-field">
+        <label>Type</label>
+        <div class="option-group" style="flex-direction:row;gap:10px;">
+          <button class="option-btn" style="flex:1;" data-rest-${i}="no" onclick="setupSelectDayType(${i},'training',this)"><strong>Training</strong></button>
+          <button class="option-btn selected" style="flex:1;" data-rest-${i}="yes" onclick="setupSelectDayType(${i},'rest',this)"><strong>Rest</strong></button>
+        </div>
+      </div>
+      <div id="day-training-${i}" style="display:none;">
+        <div class="modal-field">
+          <label>Exercise</label>
+          <select id="day-exercise-${i}" style="width:100%;padding:10px 12px;background:var(--input-bg);border:1px solid var(--border2);border-radius:8px;font-size:14px;color:var(--text);font-family:'Open Sans',sans-serif;">${EX_OPTS}</select>
+        </div>
+        <div class="modal-field">
+          <label>Duration (minutes)</label>
+          <input type="number" id="day-duration-${i}" value="60" min="15" max="180" style="width:100%;font-size:16px;text-align:center;padding:12px;background:var(--input-bg);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:'Open Sans',sans-serif;">
+        </div>
+        <div class="modal-field">
+          <label>Meal Preset (Time of Day)</label>
+          <div class="option-group" style="flex-direction:column;gap:8px;">
+            <button class="option-btn" onclick="setupSelectTimeOfDay(${i},'early-am',this)">🌅 Early Morning</button>
+            <button class="option-btn" onclick="setupSelectTimeOfDay(${i},'mid-am',this)">🌄 Mid-Morning</button>
+            <button class="option-btn selected" onclick="setupSelectTimeOfDay(${i},'afternoon',this)">☀️ Afternoon</button>
+            <button class="option-btn" onclick="setupSelectTimeOfDay(${i},'evening',this)">🌙 Evening</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" onclick="setupPrev()">Back</button>
+        <button class="modal-btn primary" onclick="setupNext()">Next</button>
+      </div>`;
+    container.appendChild(dayEl);
+  }
+}
+
+function setupSelectDayType(dayIdx, type, btn) {
+  document.querySelectorAll(`[data-rest-${dayIdx}]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById(`day-training-${dayIdx}`).style.display = type === 'training' ? 'block' : 'none';
+}
+function setupSelectTimeOfDay(dayIdx, time, btn) {
+  document.querySelectorAll(`[onclick*="setupSelectTimeOfDay(${dayIdx}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function collectDayConfig(dayIdx) {
+  const name = document.getElementById(`day-name-${dayIdx}`)?.value.trim() || `Day ${dayIdx+1}`;
+  const isRestDay = document.querySelector(`[data-rest-${dayIdx}].selected`)?.getAttribute(`data-rest-${dayIdx}`) === 'yes';
+  const exerciseEl = document.getElementById(`day-exercise-${dayIdx}`);
+  const exerciseIdx = exerciseEl ? parseInt(exerciseEl.value) : 0;
+  const duration = parseInt(document.getElementById(`day-duration-${dayIdx}`)?.value) || 60;
+  const timeBtn = document.querySelector(`[onclick*="setupSelectTimeOfDay(${dayIdx}"].selected`);
+  let timeOfDay = 'afternoon';
+  if (timeBtn) {
+    const m = timeBtn.getAttribute('onclick').match(/setupSelectTimeOfDay\(\d+,'([^']+)'/);
+    if (m) timeOfDay = m[1];
+  }
+  setupState.dayConfigs[dayIdx] = { name, isRestDay, exerciseIdx, duration, timeOfDay };
+}
+
+function buildSummary() {
+  const goalMap = { fatloss:'Fat Loss', lbm:'Muscle Gain', recomp:'Body Recomposition' };
+  const aggMap  = { aggressive:'Aggressive', moderate:'Moderate', conservative:'Conservative', maintenance:'Maintenance' };
+  const presetMap = { 'early-am':'Early Morning', 'mid-am':'Mid-Morning', afternoon:'Afternoon', evening:'Evening' };
+  let html = `
+    <div style="margin-bottom:10px;"><strong>👤 Name:</strong> ${setupState.name}</div>
+    <div style="margin-bottom:10px;"><strong>📊 Stats:</strong> ${setupState.gender === 'male' ? '♂' : '♀'} ${setupState.weight}lbs, ${setupState.height}″, ${setupState.age}yrs${setupState.bf ? `, ${setupState.bf}% BF` : ''}</div>
+    <div style="margin-bottom:10px;"><strong>🎯 Goal:</strong> ${goalMap[setupState.goal]} (${aggMap[setupState.agg]})</div>
+    <div style="margin-bottom:10px;"><strong>⚡ Activity:</strong> Advanced breakdown configured</div>
+    ${setupState.mealStrategy === 'advanced' ? `
+      <div style="margin-bottom:10px;"><strong>📅 Schedule:</strong> ${setupState.numDays} days</div>
+      <div style="margin-left:12px;font-size:12px;color:var(--text3);">
+        ${setupState.dayConfigs.map(d => `<div style="margin-bottom:5px;">• <strong>${d.name}:</strong> ${d.isRestDay ? 'Rest Day' : `Training (${d.duration}min, ${presetMap[d.timeOfDay]||d.timeOfDay})`}</div>`).join('')}
+      </div>` : `<div style="margin-bottom:10px;"><strong>📅 Meal Plan:</strong> Same targets daily</div>`}
+  `;
+  document.getElementById('setup-summary').innerHTML = html;
+}
+
+function applySetupAndClose() {
+  applySetup();
+  closeSetup();
+}
+
+function applySetup() {
+  // Profile
+  if (setupState.weight) { document.getElementById('weight').value = setupState.weight; }
+  if (setupState.height) { document.getElementById('height').value = setupState.height; }
+  if (setupState.age)    { document.getElementById('age').value    = setupState.age; }
+  if (setupState.gender) { document.getElementById('gender').value = setupState.gender; }
+  if (setupState.bf)     { document.getElementById('bf').value     = setupState.bf; }
+  if (setupState.name)   { const el = document.getElementById('profile-name'); if(el) el.value = setupState.name; }
+
+  // BMR + Activity — always advanced
+  setBMR('advanced');
+  setAct('advanced');
+  document.getElementById('hrs-sleep').value  = setupState.sleep;
+  document.getElementById('hrs-rest').value   = setupState.rest;
+  document.getElementById('hrs-vlight').value = setupState.vlight;
+  document.getElementById('hrs-light').value  = setupState.light;
+  document.getElementById('hrs-mod').value    = setupState.mod;
+  document.getElementById('hrs-heavy').value  = setupState.heavy;
+
+  // SAF on
+  setSAF(true);
+
+  // Protein default 1g/lb
+  document.getElementById('protein-mult').value = 1;
+
+  // Caloric offset from goal + aggressiveness
+  const offsetMap = {
+    fatloss:  { aggressive:-500, moderate:-250, conservative:-125, maintenance:0 },
+    lbm:      { aggressive:500,  moderate:250,  conservative:125,  maintenance:0 },
+    recomp:   { aggressive:0,    moderate:0,    conservative:0,    maintenance:0 },
+  };
+  const offset = offsetMap[setupState.goal]?.[setupState.agg] ?? 0;
+  document.getElementById('deficit').value = offset;
+
+  // Meal plan
+  setMealGoal(setupState.goal === 'fatloss' ? 'fatloss' : 'lbm');
+  setMealMode('precise');
+  setMealPlan(true);
+
+  if (setupState.mealStrategy === 'advanced') {
+    setDayMode('multiple');
+    const container = document.getElementById('day-cards');
+    if (container) {
+      container.innerHTML = '';
+      const days = setupState.dayConfigs.length > 0 ? setupState.dayConfigs : [
+        { name:'Weights Day', isRestDay:false, exerciseIdx:0, duration:60, timeOfDay:'afternoon' },
+        { name:'Cardio Day',  isRestDay:false, exerciseIdx:12, duration:45, timeOfDay:'afternoon' },
+        { name:'Rest Day',    isRestDay:true,  exerciseIdx:0,  duration:0,  timeOfDay:'rest' },
+      ];
+      days.forEach((cfg) => {
+        const newId = addDay(cfg.name);
+        applyDayPreset(newId, cfg.isRestDay ? 'rest' : cfg.timeOfDay);
+        if (!cfg.isRestDay) {
+          const eid = dayExId++;
+          const row = document.createElement('tr');
+          row.id = 'dex-row-' + eid;
+          row.innerHTML = `<td><select id="dex-ex-${eid}" onchange="calc()">${EX_OPTS}</select></td><td><input type="number" id="dex-min-${eid}" value="${cfg.duration}" min="1" max="300" oninput="calc()"></td><td class="day-saf-cal" id="dex-cal-${eid}">—</td><td><button class="rm-btn" onclick="removeDayEx(${eid})">×</button></td>`;
+          document.getElementById('dex-' + newId)?.appendChild(row);
+          const sel = document.getElementById('dex-ex-' + eid);
+          if (sel) sel.value = cfg.exerciseIdx;
+        }
+      });
+    }
+  } else {
+    setDayMode('average');
+  }
+
+  syncGoalFromOffset();
+  calc();
+}
 </script>
 </body>
 </html>
